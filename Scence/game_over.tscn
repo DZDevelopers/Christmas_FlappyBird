@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://bmjny831wekok"]
+
+[ext_resource type="Script" uid="uid://m7jyjvayvi7s" path="res://game_over.gd" id="1_w5o24"]
+[ext_resource type="Texture2D" uid="uid://6ej2m532hyrp" path="res://restart.png" id="2_qsug2"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xmaaq"]
+texture = ExtResource("2_qsug2")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_38w4b"]
+texture = ExtResource("2_qsug2")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ky3yf"]
+texture = ExtResource("2_qsug2")
+
+[node name="GameOver" type="CanvasLayer" unique_id=198016229]
+script = ExtResource("1_w5o24")
+
+[node name="RestartButton" type="Button" parent="." unique_id=475241200]
+offset_left = 342.0
+offset_top = 350.0
+offset_right = 502.0
+offset_bottom = 413.0
+theme_override_styles/normal = SubResource("StyleBoxTexture_xmaaq")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_38w4b")
+theme_override_styles/hover = SubResource("StyleBoxTexture_ky3yf")
+
+[node name="DeathMessageLabel" type="Label" parent="." unique_id=1005708631]
+offset_left = 75.0
+offset_top = 250.0
+offset_right = 688.0
+offset_bottom = 300.0
+theme_override_font_sizes/font_size = 36
+text = "Too bad, I thought you were better."
+
+[connection signal="pressed" from="RestartButton" to="." method="_on_restart_button_pressed"]

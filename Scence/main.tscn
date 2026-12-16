@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://byu7hwa6vsfql"]
+
+[ext_resource type="Script" uid="uid://b2sjcunb8kevc" path="res://Scence/main.gd" id="1_ftmri"]
+[ext_resource type="Texture2D" uid="uid://ce4pfsy0d0e60" path="res://bg.png" id="1_vgkri"]
+[ext_resource type="PackedScene" uid="uid://gsrrmlaye1cc" path="res://Scence/pipe.tscn" id="2_y52c1"]
+[ext_resource type="PackedScene" uid="uid://b86ho014itcj1" path="res://Scence/birdy.tscn" id="3_g1tjp"]
+[ext_resource type="PackedScene" uid="uid://dyd2bl4163lfy" path="res://Scence/ground.tscn" id="4_g1tjp"]
+[ext_resource type="PackedScene" uid="uid://bmjny831wekok" path="res://Scence/game_over.tscn" id="6_t3hj6"]
+[ext_resource type="PackedScene" uid="uid://q71rjgevjwoo" path="res://Scence/star.tscn" id="7_bkjcf"]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_bkjcf"]
+particle_flag_disable_z = true
+emission_shape_offset = Vector3(425, 0, 0)
+emission_shape = 3
+emission_box_extents = Vector3(500, 1, 1)
+gravity = Vector3(0, 98, 0)
+scale_max = 4.0
+turbulence_enabled = true
+
+[node name="Main" type="Node" unique_id=1823185036]
+script = ExtResource("1_ftmri")
+pipe_scene = ExtResource("2_y52c1")
+star_scene = ExtResource("7_bkjcf")
+
+[node name="Background" type="Sprite2D" parent="." unique_id=279526165]
+texture = ExtResource("1_vgkri")
+offset = Vector2(432, 384)
+
+[node name="Birdy" parent="." unique_id=480645447 instance=ExtResource("3_g1tjp")]
+
+[node name="Ground" parent="." unique_id=128691606 instance=ExtResource("4_g1tjp")]
+z_index = 1
+
+[node name="PipeTimer" type="Timer" parent="." unique_id=1993571921]
+wait_time = 2.5
+
+[node name="ScoreLabel" type="Label" parent="." unique_id=111813486]
+z_index = 2
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -30.5
+offset_right = 30.5
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 42
+text = "Score: 0"
+
+[node name="StarSpawnTimer" type="Timer" parent="." unique_id=1340755807]
+one_shot = true
+
+[node name="GameOver" parent="." unique_id=198016229 instance=ExtResource("6_t3hj6")]
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=2123014475]
+amount = 200
+lifetime = 20.0
+preprocess = 20.0
+process_material = SubResource("ParticleProcessMaterial_bkjcf")
+
+[connection signal="hit" from="Ground" to="." method="_on_ground_hit"]
+[connection signal="timeout" from="PipeTimer" to="." method="_on_pipe_timer_timeout"]
+[connection signal="restart" from="GameOver" to="." method="_on_game_over_restart"]
