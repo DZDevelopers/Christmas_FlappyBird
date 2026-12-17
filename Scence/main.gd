@@ -7,7 +7,7 @@ var game_running : bool
 var game_over : bool
 var scroll
 var score
-const SCROLL_SPEED : int = 4
+const SCROLL_SPEED : int = 240
 var screen_size : Vector2i
 var ground_height : int
 var pipes : Array
@@ -61,26 +61,18 @@ func start_game():
 	$PipeTimer.start()
 	$StarSpawnTimer.start(randf_range(10.0, 15.0))
 	
-func _process(delta):
+func _process(delta: float):
 	if game_running:
-		scroll += SCROLL_SPEED
-		
+		var movement = SCROLL_SPEED * delta
+		scroll += movement
 		if scroll >= screen_size.x:
 			scroll = 0
 		$Ground.position.x = -scroll
 		for pipe in pipes:
-			pipe.position.x -= SCROLL_SPEED
-		for i in range(stars.size() - 1, -1, -1):
-			var star = stars[i]
-			if not is_instance_valid(star):
-				stars.remove_at(i)
-				continue
-			star.position.x -= SCROLL_SPEED
-	# Remove stars that leave the screen
-			if star.position.x < -100:
-				star.queue_free()
-				stars.remove_at(i)
-
+			pipe.position.x -= movement
+		for star in stars:
+			if is_instance_valid(star):
+				star.position.x -= movement
 
 func _on_pipe_timer_timeout() -> void:
 	$PipeTimer.wait_time = randf_range(1.10, 1.85)
@@ -89,6 +81,7 @@ func _on_pipe_timer_timeout() -> void:
 func generate_pipes():
 	var pipe = pipe_scene.instantiate()
 	pipe.position.x = screen_size.x + PIPE_DELAY
+	@warning_ignore("integer_division")
 	pipe.position.y = (screen_size.y - ground_height) / 2 + randi_range(-PIPE_RANGE, PIPE_RANGE)
 	pipe.hit.connect(bird_hit.bind(pipe))
 	pipe.scored.connect(scored)
@@ -119,6 +112,7 @@ func stop_game():
 func bird_hit(pipe: Node2D):
 	if star_active:
 		pipes.erase(pipe)
+		scored()
 		pipe.queue_free()
 		return
 	$Birdy.Falling = true
